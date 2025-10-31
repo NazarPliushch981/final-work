@@ -1,0 +1,269 @@
+////////////////////////////////////////////task 3
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Wallet {
+    string name;
+    double balance;
+};
+
+struct Expense {
+    string category;
+    double amount;
+    string date;
+};
+
+Wallet wallets[3];        // масив гаманців
+int walletCount = 0;       // кількість створених гаманців
+Expense expenses[25];     // масив витрат
+int expenseCount = 0;      // кількість витрат
+
+// показати всі гаманці
+void showWallets() {
+    cout << "\nWallets:\n";
+    for (int i = 0; i < walletCount; i++) {
+        cout << i + 1 << ") " << wallets[i].name
+            << " | Balance: " << wallets[i].balance << " UAH\n";
+    }
+}
+
+// додати гаманець
+void addWallet() {
+    cin.ignore(); // чистимо буфер перед getline
+    cout << "Wallet name: ";
+    getline(cin, wallets[walletCount].name);
+    cout << "Start balance: ";
+    cin >> wallets[walletCount].balance;
+    walletCount++;
+}
+
+// поповнити гаманець
+void depositToWallet() {
+    if (walletCount == 0) {
+        cout << "No wallets yet!\n";
+        return;
+    }
+
+    int index;
+    double sum;
+    showWallets();
+
+    cout << "Choose wallet (number): ";
+    cin >> index;
+
+    // перевірка на номер
+    if (index < 1 || index > walletCount) {
+        cout << "Wrong wallet number!\n";
+        return;
+    }
+
+    cout << "Enter deposit: ";
+    cin >> sum;
+
+    if (cin.fail()) { // якщо не число
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "Wrong input!\n";
+        return;
+    }
+
+    wallets[index - 1].balance += sum;
+    cout << "Deposited " << sum << " UAH to " << wallets[index - 1].name << endl;
+}
+
+// додати витрату
+void addExpense() {
+    if (walletCount == 0) {
+        cout << "No wallets yet!\n";
+        return;
+    }
+
+    int index;
+    showWallets();
+    cout << "Choose wallet: ";
+    cin >> index;
+
+    if (index < 1 || index > walletCount) {
+        cout << "Wrong wallet number!\n";
+        return;
+    }
+
+    double sum;
+    cout << "Enter expense amount: ";
+    cin >> sum;
+
+    if (wallets[index - 1].balance >= sum) {
+        wallets[index - 1].balance -= sum;
+        cin.ignore(); // чистимо буфер (getline)
+        cout << "Enter category: ";
+        getline(cin, expenses[expenseCount].category);
+        cout << "Enter date: ";
+        getline(cin, expenses[expenseCount].date);
+
+        expenses[expenseCount].amount = sum;
+        expenseCount++;
+        cout << "Expense added!\n";
+    }
+    else {
+        cout << "Not enough money!\n";
+    }
+}
+
+// звіт по категоріях
+void reportByCategory() {
+    cout << "\nReport by Categories\n";
+    for (int i = 0; i < expenseCount; i++) {
+        cout << expenses[i].category
+            << " | " << expenses[i].amount
+            << " UAH | Date: " << expenses[i].date << endl;
+    }
+}
+
+// топ-3 витрат
+void top3Expenses() {
+    cout << "\n TOP-3 Expenses \n";
+    for (int i = 0; i < expenseCount - 1; i++) {
+        for (int j = i + 1; j < expenseCount; j++) {
+            if (expenses[i].amount < expenses[j].amount) {
+                swap(expenses[i], expenses[j]);
+            }
+        }
+    }
+    for (int i = 0; i < expenseCount && i < 3; i++) {
+        cout << i + 1 << ") " << expenses[i].category
+            << " | " << expenses[i].amount << " UAH\n";
+    }
+}
+
+int main() {
+    // стартові гаманці
+    wallets[0] = { "Monobank", 10000 };
+    wallets[1] = { "Privatbank", 7000 };
+    walletCount = 2;
+
+    int choice;
+    do {
+        cout << "\nMENU\n";
+        cout << "1. Show wallets\n";
+        cout << "2. Add wallet\n";
+        cout << "3. Deposit wallet\n";
+        cout << "4. Add expense\n";
+        cout << "5. Report by categories\n";
+        cout << "6. Top-3 expenses\n";
+        cout << "0. Exit\n";
+        cout << "Choose: ";
+        cin >> choice;
+
+        if (choice == 1) showWallets();
+        else if (choice == 2) addWallet();
+        else if (choice == 3) depositToWallet();
+        else if (choice == 4) addExpense();
+        else if (choice == 5) reportByCategory();
+        else if (choice == 6) top3Expenses();
+
+    } while (choice != 0);
+
+    cout << "Bye!\n";
+    return 0;
+}
+//////////////////////////////////////////////task 4
+
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+#include <ctime>
+#include <cstdlib>
+using namespace std;
+
+// Клас гри 
+class Game {
+public:
+    string word;
+    string opened;              // Відкрите слово 
+    vector<char> bad;           // Неправильні літери
+    int tries;
+    time_t start;
+
+    Game(string w) {            // Конструктор
+        word = w;               // Загадане слово
+        opened = "";           
+        for (size_t i = 0; i < word.size(); i++) opened += "_"; 
+        tries = 0;          
+        start = time(0);     
+    }
+
+    bool guess(char c) {        // Метод для вгадування букви
+        bool ok = false;
+        for (int i = 0; i < word.size(); i++) { 
+            if (word[i] == c) {  
+                opened[i] = c;  
+                ok = true; 
+            }
+        }
+        if (!ok) {           
+            bad.push_back(c); 
+            tries++;
+        }
+        return ok;          
+    }
+
+    void show() {                // Метод для показу стану гри
+        cout << "Word: " << opened << endl;  
+        cout << "Attems: " << tries << "/6" << endl; // Кількість спроб
+        cout << "False letters: ";    
+        for (char c : bad) cout << c << " "; 
+        cout << endl;
+    }
+
+    void stats() {               // Метод для статистики
+        time_t end = time(0); 
+        int sec = (int)difftime(end, start); 
+        cout << "Stats of game:" << endl;
+        cout << "Word was: " << word << endl;
+        cout << "Attems: " << tries << endl; 
+        cout << "Time: " << sec << " seconds" << endl; 
+        cout << "Entering letters: ";  
+        for (char c : bad) cout << c << " ";
+        cout << endl;
+    }
+};
+
+vector<string> loadWords(const string& filename) { // Функція для завантаження слів
+    vector<string> words;          
+    ifstream file(filename);     
+    string w;                                  
+    while (file >> w) words.push_back(w);          
+    return words;                                 
+}
+
+int main() {
+
+    srand((unsigned)time(0));                       // Ініціалізація генератора випадкових чисел
+    vector<string> words = loadWords("words.txt");  // слова з файлу
+    if (words.empty()) {                            
+        cout << "words.txt порожній" << endl;     
+        return 0;                                  
+    }
+
+    string secret = words[rand() % words.size()];   // Випадкове слово
+    Game g(secret);                                 
+
+    cout << "Game: HANGMANE" << endl;               
+
+    while (g.opened != g.word && g.tries < 6) {     // Поки гра не завершена
+        g.show();                                   
+        char c;                                     
+        cout << "Enter letter: ";                   
+        cin >> c;                                   
+        g.guess(c);                                 // Перевірка літери
+    }
+
+    if (g.opened == g.word) cout << "YOU WIN!" << endl; // Програш
+    else                   cout << "YOU WIN!" << endl; // Виграш
+
+    g.stats();                                     // Cтатистика
+    return 0;                                      
+}
